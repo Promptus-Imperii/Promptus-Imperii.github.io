@@ -15,11 +15,11 @@ import (
 
 type fakeMailer struct {
 	sent []Mail
-	fail map[string]bool // recipient -> fail
+	fail bool
 }
 
 func (f *fakeMailer) Send(_ context.Context, m Mail) error {
-	if f.fail[m.To] {
+	if f.fail {
 		return fmt.Errorf("smtp down, affected recipient(s): %s", m.To) // like go-mail
 	}
 	f.sent = append(f.sent, m)
@@ -27,7 +27,7 @@ func (f *fakeMailer) Send(_ context.Context, m Mail) error {
 }
 
 func testApp() (*app, *fakeMailer) {
-	m := &fakeMailer{fail: map[string]bool{}}
+	m := &fakeMailer{}
 	return &app{
 		cfg:      Config{ContactEmail: "info@example.org", AltchaKey: testKey},
 		mailer:   m,
@@ -79,7 +79,7 @@ func TestSignupSuccess(t *testing.T) {
 		t.Fatalf("sent %d mails", len(m.sent))
 	}
 	secretary := m.sent[0]
-	if secretary.To != "info@example.org" || secretary.Subject != "[Server] Nieuwe aanmelding lid: Zoë van Müller" || secretary.Attachment == nil {
+	if secretary.To != "info@example.org" || secretary.Subject != "[Server] Nieuwe aanmelding lid: Zoë van Müller" || len(secretary.CSV) == 0 {
 		t.Errorf("secretary mail = %+v", secretary)
 	}
 }
@@ -121,7 +121,7 @@ func TestSignupInvalidCaptcha(t *testing.T) {
 
 func TestSignupSecretaryMailFailure(t *testing.T) {
 	a, m := testApp()
-	m.fail["info@example.org"] = true
+	m.fail = true
 	body, redirect := post(t, a, "/api/signup", withCaptcha(t, validForm()), 500)
 	if !strings.Contains(body, "Er is iets fout gegaan") || !strings.Contains(body, "info@example.org") {
 		t.Errorf("body = %s", body)
@@ -196,7 +196,7 @@ func TestSignupSubjectCutsOffLongNames(t *testing.T) {
 	if m.sent[0].Subject != want {
 		t.Errorf("subject = %q", m.sent[0].Subject)
 	}
-	csv := string(m.sent[0].Attachment.Data)
+	csv := string(m.sent[0].CSV)
 	if !strings.Contains(csv, long+","+long+",") {
 		t.Error("CSV must keep the full name")
 	}
@@ -217,10 +217,10 @@ func TestSignupCaptchaOnlyOnce(t *testing.T) {
 
 func TestSignupFailedMailReleasesCaptcha(t *testing.T) {
 	a, m := testApp()
-	m.fail["info@example.org"] = true
+	m.fail = true
 	f := withCaptcha(t, validForm())
 	post(t, a, "/api/signup", f, 500)
-	delete(m.fail, "info@example.org")
+	m.fail = false
 	post(t, a, "/api/signup", f, 204)
 }
 

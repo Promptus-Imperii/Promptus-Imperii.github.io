@@ -135,10 +135,10 @@ func (a *app) handleSignup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = a.mailer.Send(r.Context(), Mail{
-		To:         a.cfg.ContactEmail,
-		Subject:    "[Server] Nieuwe aanmelding lid: " + truncate(member.fullName(), maxSubjectName),
-		Body:       "Nieuw lid aangemeld, zie bijlage.",
-		Attachment: &Attachment{Name: "nieuw_lid.csv", ContentType: "text/csv; charset=utf-8", Data: data},
+		To:      a.cfg.ContactEmail,
+		Subject: "[Server] Nieuwe aanmelding lid: " + truncate(member.fullName(), maxSubjectName),
+		Body:    "Nieuw lid aangemeld, zie bijlage.",
+		CSV:     data,
 	})
 	if err != nil {
 		log.Printf("signup mail to secretary: %v", err)

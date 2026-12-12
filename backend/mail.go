@@ -9,18 +9,16 @@ import (
 	gomail "github.com/wneessen/go-mail"
 )
 
-type Attachment struct {
-	Name        string
-	ContentType string
-	Data        []byte
+// Mail is the signup mail: a text body with the member's CSV attached.
+type Mail struct {
+	To, Subject, Body string
+	CSV               []byte
 }
 
-type Mail struct {
-	To         string
-	Subject    string
-	Body       string
-	Attachment *Attachment
-}
+const (
+	csvName        = "nieuw_lid.csv"
+	csvContentType = "text/csv; charset=utf-8"
+)
 
 // smtpTimeout limits one complete send. A signup waits for its mail before it answers, which
 // must fit well within htmx's 60-second request timeout, or the visitor sees an error for a
@@ -65,10 +63,8 @@ type logMailer struct{}
 
 func (logMailer) Send(_ context.Context, m Mail) error {
 	log.Printf("DEV mail to %s: %q\n%s", m.To, m.Subject, m.Body)
-	if a := m.Attachment; a != nil {
-		// The CSV starts with a BOM for Excel; it is invisible in a terminal.
-		log.Printf("DEV attachment %s (%s):\n%s", a.Name, a.ContentType, bytes.TrimPrefix(a.Data, []byte("\uFEFF")))
-	}
+	// The CSV starts with a BOM for Excel; it is invisible in a terminal.
+	log.Printf("DEV attachment %s (%s):\n%s", csvName, csvContentType, bytes.TrimPrefix(m.CSV, []byte("\uFEFF")))
 	return nil
 }
 
@@ -83,11 +79,9 @@ func buildMessage(from string, mail Mail) (*gomail.Msg, error) {
 	message.Subject(mail.Subject)
 	message.SetDate()
 	message.SetBodyString(gomail.TypeTextPlain, mail.Body)
-	if a := mail.Attachment; a != nil {
-		err := message.AttachReader(a.Name, bytes.NewReader(a.Data), gomail.WithFileContentType(gomail.ContentType(a.ContentType)))
-		if err != nil {
-			return nil, err
-		}
+	err := message.AttachReader(csvName, bytes.NewReader(mail.CSV), gomail.WithFileContentType(csvContentType))
+	if err != nil {
+		return nil, err
 	}
 	return message, nil
 }

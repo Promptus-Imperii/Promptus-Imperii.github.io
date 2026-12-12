@@ -52,10 +52,10 @@ func TestFullName(t *testing.T) {
 func TestBuildMessage(t *testing.T) {
 	csv := []byte("\xEF\xBB\xBFnaam\nZoë\n")
 	gm, err := buildMessage("server@example.org", Mail{
-		To:         "info@example.org",
-		Subject:    "Nieuwe aanmelding lid: Zoë Müller",
-		Body:       "Nieuw lid aangemeld, zie bijlage. Groetjes, Zoë",
-		Attachment: &Attachment{Name: "nieuw_lid.csv", ContentType: "text/csv; charset=utf-8", Data: csv},
+		To:      "info@example.org",
+		Subject: "Nieuwe aanmelding lid: Zoë Müller",
+		Body:    "Nieuw lid aangemeld, zie bijlage. Groetjes, Zoë",
+		CSV:     csv,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -103,7 +103,7 @@ func TestLogMailerShowsAttachment(t *testing.T) {
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 	err := logMailer{}.Send(t.Context(), Mail{
 		To: "info@example.org", Subject: "s", Body: "body",
-		Attachment: &Attachment{Name: "nieuw_lid.csv", ContentType: "text/csv", Data: []byte("\uFEFFa,b\n1,2\n")},
+		CSV: []byte("\uFEFFa,b\n1,2\n"),
 	})
 	if err != nil || !strings.Contains(b.String(), "nieuw_lid.csv") || !strings.Contains(b.String(), ":\na,b\n1,2\n") {
 		t.Errorf("err %v, log:\n%s", err, b.String())
