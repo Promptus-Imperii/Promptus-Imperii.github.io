@@ -32,4 +32,5 @@ RUN --mount=type=cache,target=/src/resources/_gen \
 # The official alpine-slim image is about 6 MB; hugomods/hugo:nginx was about 60 MB.
 FROM nginx:1.31-alpine-slim@sha256:4c734d33ee731135dc9f2349914a34551c920f4451fca8bb05bf5880eb9079e8
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=builder /src/public /site
