@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"encoding/base64"
 	"io"
+	"log"
 	"mime"
 	"mime/multipart"
 	"net/mail"
+	"os"
 	"strings"
 	"testing"
 )
@@ -92,5 +94,18 @@ func TestBuildMessage(t *testing.T) {
 	decoded, err := base64.StdEncoding.DecodeString(strings.ReplaceAll(string(encoded), "\r\n", ""))
 	if err != nil || !bytes.Equal(decoded, csv) {
 		t.Errorf("attachment = %q (%v)", decoded, err)
+	}
+}
+
+func TestLogMailerShowsAttachment(t *testing.T) {
+	var b bytes.Buffer
+	log.SetOutput(&b)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	err := logMailer{}.Send(t.Context(), Mail{
+		To: "info@example.org", Subject: "s", Body: "body",
+		Attachment: &Attachment{Name: "nieuw_lid.csv", ContentType: "text/csv", Data: []byte("\uFEFFa,b\n1,2\n")},
+	})
+	if err != nil || !strings.Contains(b.String(), "nieuw_lid.csv") || !strings.Contains(b.String(), ":\na,b\n1,2\n") {
+		t.Errorf("err %v, log:\n%s", err, b.String())
 	}
 }

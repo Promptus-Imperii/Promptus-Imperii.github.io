@@ -58,11 +58,17 @@ func (m smtpMailer) Send(ctx context.Context, mail Mail) error {
 	return client.DialAndSendWithContext(ctx, message)
 }
 
-// logMailer is used with DEV=1. It logs mails instead of sending them.
+// logMailer is used with DEV=1. It logs mails instead of sending them, including the
+// attachment (the signup CSV), so you can check what would be sent. Production never logs
+// the attachment, because it holds the member's personal data.
 type logMailer struct{}
 
 func (logMailer) Send(_ context.Context, m Mail) error {
-	log.Printf("DEV mail to %s: %q (attachment: %v)\n%s", m.To, m.Subject, m.Attachment != nil, m.Body)
+	log.Printf("DEV mail to %s: %q\n%s", m.To, m.Subject, m.Body)
+	if a := m.Attachment; a != nil {
+		// The CSV starts with a BOM for Excel; it is invisible in a terminal.
+		log.Printf("DEV attachment %s (%s):\n%s", a.Name, a.ContentType, bytes.TrimPrefix(a.Data, []byte("\uFEFF")))
+	}
 	return nil
 }
 
