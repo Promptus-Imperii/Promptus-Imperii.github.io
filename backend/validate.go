@@ -40,6 +40,7 @@ var (
 // invisible characters, ; and Excel formulas; check only covers what is specific to the field.
 type rule struct {
 	name, label string
+	column      string // the CSV column it fills, if any
 	optional    bool
 	// skipFormulaCheck is for fields whose check already allows only a strict format,
 	// such as phone numbers, which can start with +.

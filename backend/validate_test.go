@@ -36,10 +36,10 @@ func TestParseSignupValidNormalizes(t *testing.T) {
 	if len(errs) != 0 {
 		t.Fatalf("errors: %v", errs)
 	}
-	if s.PostalCode != "4818 AJ" || s.Phone != "+31612345678" || s.IBAN != "NL91ABNA0417164300" {
+	if s["Postcode"] != "4818 AJ" || s["Telefoonnummer"] != "+31612345678" || s["IBAN"] != "NL91ABNA0417164300" {
 		t.Errorf("not normalized: %+v", s)
 	}
-	if s.LegalFirstNames != "Zoë Johanna" || s.EmergencyInfix != "de" {
+	if s["Voornamen"] != "Zoë Johanna" || s["Noodnummer (Naam)"] != "Greetje de Vries" {
 		t.Errorf("fields: %+v", s)
 	}
 }
@@ -50,8 +50,8 @@ func TestParseSignupBelgium(t *testing.T) {
 	f.Set("postal_code", "2000")
 	f.Set("iban", "BE68 5390 0754 7034")
 	s, errs := parseSignup(f, testNow)
-	if len(errs) != 0 || s.PostalCode != "2000" {
-		t.Fatalf("errs %v, postal %q", errs, s.PostalCode)
+	if len(errs) != 0 || s["Postcode"] != "2000" {
+		t.Fatalf("errs %v, postal %q", errs, s["Postcode"])
 	}
 }
 
@@ -162,8 +162,8 @@ func TestParseSignupPhoneNumbers(t *testing.T) {
 		f := validForm()
 		f.Set("phone", input)
 		s, errs := parseSignup(f, testNow)
-		if len(errs) != 0 || s.Phone != want {
-			t.Errorf("%q: got %q, errors %v", input, s.Phone, errs)
+		if len(errs) != 0 || s["Telefoonnummer"] != want {
+			t.Errorf("%q: got %q, errors %v", input, s["Telefoonnummer"], errs)
 		}
 	}
 }
@@ -172,8 +172,8 @@ func TestParseSignupValidEmails(t *testing.T) {
 	for _, email := range []string{"zoe@example.org", "jan.de-vries+pi@sub.example-school.nl", "jän@x.nl", "zoë@bücher.de", "a@xn--bcher-kva.de"} {
 		f := validForm()
 		f.Set("email", email)
-		if s, errs := parseSignup(f, testNow); len(errs) != 0 || s.Email != email {
-			t.Errorf("%q: got %q, errors %v", email, s.Email, errs)
+		if s, errs := parseSignup(f, testNow); len(errs) != 0 || s["E-mail"] != email {
+			t.Errorf("%q: got %q, errors %v", email, s["E-mail"], errs)
 		}
 	}
 }
@@ -187,7 +187,7 @@ func TestParseSignupInvisibleCharacters(t *testing.T) {
 	if len(errs) != 0 {
 		t.Fatalf("errors: %v", errs)
 	}
-	if s.LegalFirstNames != "Jannes" || s.Surname != "Moham\u200cmadi" {
+	if s["Voornamen"] != "Jannes" || s["Achternaam"] != "Moham\u200cmadi" {
 		t.Errorf("fields: %+v", s)
 	}
 }

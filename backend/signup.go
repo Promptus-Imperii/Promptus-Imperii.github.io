@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/csv"
 	"log"
 	"net/http"
@@ -12,114 +13,85 @@ import (
 	"unicode/utf8"
 )
 
-type Signup struct {
-	LegalFirstNames    string
-	Nickname           string
-	Infix              string
-	Surname            string
-	DateOfBirth        string
-	Address            string
-	PostalCode         string
-	City               string
-	Country            string
-	Email              string
-	Phone              string
-	CohortYear         string
-	EmergencyFirstName string
-	EmergencyInfix     string
-	EmergencySurname   string
-	EmergencyPhone     string
-	IBAN               string
-	AccountHolder      string
-}
+// Signup holds the cleaned signup values by CSV column.
+type Signup map[string]string
 
+// signupRules lists the form fields in validation order; column is the CSV column a field fills.
+// The country and the emergency contact's name fill their columns in parseSignup.
 func signupRules(now time.Time) []rule {
 	return []rule{
-		{name: "legal_first_names", label: "Voornamen"},
-		{name: "nickname", label: "Roepnaam", optional: true},
-		{name: "infix", label: "Tussenvoegsel", optional: true},
-		{name: "surname", label: "Achternaam"},
-		{name: "date_of_birth", label: "Geboortedatum", check: checkBirthDate(now)},
-		{name: "address", label: "Adres"},
+		{name: "legal_first_names", label: "Voornamen", column: "Voornamen"},
+		{name: "nickname", label: "Roepnaam", column: "Roepnaam", optional: true},
+		{name: "infix", label: "Tussenvoegsel", column: "Tussenvoegsel", optional: true},
+		{name: "surname", label: "Achternaam", column: "Achternaam"},
+		{name: "date_of_birth", label: "Geboortedatum", column: "Geboortedatum", check: checkBirthDate(now)},
+		{name: "address", label: "Adres", column: "Adres"},
 		{name: "country", label: "Land", check: checkOneOf("Land", "NL", "BE")},
-		{name: "postal_code", label: "Postcode", normalize: upperNoSpaces, check: checkPostalCode},
-		{name: "city", label: "Woonplaats"},
-		{name: "email", label: "E-mailadres", check: checkEmail},
-		{name: "phone", label: "Telefoonnummer", skipFormulaCheck: true, normalize: stripPhoneSeparators, check: checkPhone("Telefoonnummer")},
-		{name: "cohort_year", label: "Cohortjaar", check: checkCohortYear},
+		{name: "postal_code", label: "Postcode", column: "Postcode", normalize: upperNoSpaces, check: checkPostalCode},
+		{name: "city", label: "Woonplaats", column: "Woonplaats"},
+		{name: "email", label: "E-mailadres", column: "E-mail", check: checkEmail},
+		{name: "phone", label: "Telefoonnummer", column: "Telefoonnummer", skipFormulaCheck: true, normalize: stripPhoneSeparators, check: checkPhone("Telefoonnummer")},
+		{name: "cohort_year", label: "Cohortjaar", column: "Cohortjaar", check: checkCohortYear},
 		{name: "emergency_contact_first_name", label: "Voornaam noodcontact"},
 		{name: "emergency_contact_infix", label: "Tussenvoegsel noodcontact", optional: true},
 		{name: "emergency_contact_surname", label: "Achternaam noodcontact"},
-		{name: "emergency_contact_phone_number", label: "Telefoonnummer noodcontact", skipFormulaCheck: true, normalize: stripPhoneSeparators, check: checkPhone("Telefoonnummer noodcontact")},
-		{name: "iban", label: "IBAN", normalize: upperNoSpaces, check: checkIBAN},
-		{name: "account_holder", label: "Naam rekeninghouder"},
+		{name: "emergency_contact_phone_number", label: "Telefoonnummer noodcontact", column: "Noodnummer (Telefoonnummer)", skipFormulaCheck: true, normalize: stripPhoneSeparators, check: checkPhone("Telefoonnummer noodcontact")},
+		{name: "iban", label: "IBAN", column: "IBAN", normalize: upperNoSpaces, check: checkIBAN},
+		{name: "account_holder", label: "Naam rekeninghouder", column: "Naam rekeninghouder"},
 	}
 }
 
+var countryNames = map[string]string{"NL": "Nederland", "BE": "België"}
+
 func parseSignup(form url.Values, now time.Time) (Signup, []string) {
-	values, errs := validate(form, signupRules(now))
+	rules := signupRules(now)
+	values, errs := validate(form, rules)
 	if form.Get("accept_contribution") == "" {
 		errs = append(errs, "Je moet akkoord gaan met de contributie")
 	}
 	if form.Get("accept_terms_and_conditions") == "" {
 		errs = append(errs, "Je moet akkoord gaan met de algemene voorwaarden")
 	}
-	return Signup{
-		LegalFirstNames:    values["legal_first_names"],
-		Nickname:           values["nickname"],
-		Infix:              values["infix"],
-		Surname:            values["surname"],
-		DateOfBirth:        values["date_of_birth"],
-		Address:            values["address"],
-		PostalCode:         values["postal_code"],
-		City:               values["city"],
-		Country:            values["country"],
-		Email:              values["email"],
-		Phone:              values["phone"],
-		CohortYear:         values["cohort_year"],
-		EmergencyFirstName: values["emergency_contact_first_name"],
-		EmergencyInfix:     values["emergency_contact_infix"],
-		EmergencySurname:   values["emergency_contact_surname"],
-		EmergencyPhone:     values["emergency_contact_phone_number"],
-		IBAN:               values["iban"],
-		AccountHolder:      values["account_holder"],
-	}, errs
+	// Every member studies ICT and signs up as a member.
+	s := Signup{
+		"Land":      countryNames[values["country"]],
+		"Opleiding": "ICT",
+		"Type":      "Lid",
+		"Noodnummer (Naam)": joinName(values["emergency_contact_first_name"],
+			values["emergency_contact_infix"], values["emergency_contact_surname"]),
+	}
+	for _, r := range rules {
+		if r.column != "" {
+			s[r.column] = values[r.name]
+		}
+	}
+	return s, errs
 }
 
+// csvHeader is the column order of the secretary's import; don't change it.
 var csvHeader = []string{
 	"Voornamen", "Roepnaam", "Tussenvoegsel", "Achternaam", "Geboortedatum", "Adres", "Postcode",
 	"Woonplaats", "Land", "E-mail", "Opleiding", "Type", "Telefoonnummer", "Cohortjaar",
 	"Noodnummer (Naam)", "Noodnummer (Telefoonnummer)", "IBAN", "Naam rekeninghouder",
 }
 
-var countryNames = map[string]string{"NL": "Nederland", "BE": "België"}
-
 // csv builds the secretary's CSV. The BOM makes Excel read UTF-8.
-// Every member studies ICT, so "Opleiding" is always ICT.
 func (s Signup) csv() ([]byte, error) {
+	row := make([]string, len(csvHeader))
+	for i, column := range csvHeader {
+		row[i] = s[column]
+	}
 	var b bytes.Buffer
 	b.WriteString("\uFEFF")
 	w := csv.NewWriter(&b)
 	_ = w.Write(csvHeader)
-	_ = w.Write([]string{
-		s.LegalFirstNames, s.Nickname, s.Infix, s.Surname, s.DateOfBirth, s.Address, s.PostalCode,
-		s.City, countryNames[s.Country], s.Email, "ICT", "Lid", s.Phone, s.CohortYear,
-		s.emergencyName(), s.EmergencyPhone, s.IBAN, s.AccountHolder,
-	})
+	_ = w.Write(row)
 	w.Flush() // the writer keeps the first error for w.Error
 	return b.Bytes(), w.Error()
 }
 
 func (s Signup) fullName() string {
-	first := s.Nickname
-	if first == "" {
-		first = s.LegalFirstNames
-	}
-	return joinName(first, s.Infix, s.Surname)
-}
-
-func (s Signup) emergencyName() string {
-	return joinName(s.EmergencyFirstName, s.EmergencyInfix, s.EmergencySurname)
+	return joinName(cmp.Or(s["Roepnaam"], s["Voornamen"]), s["Tussenvoegsel"], s["Achternaam"])
 }
 
 func joinName(parts ...string) string {

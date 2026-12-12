@@ -43,7 +43,7 @@ func TestFullName(t *testing.T) {
 	if s.fullName() != "Zoë van Müller" {
 		t.Errorf("fullName = %q", s.fullName())
 	}
-	s.Nickname, s.Infix = "", ""
+	s["Roepnaam"], s["Tussenvoegsel"] = "", ""
 	if s.fullName() != "Zoë Johanna Müller" {
 		t.Errorf("fullName = %q", s.fullName())
 	}
