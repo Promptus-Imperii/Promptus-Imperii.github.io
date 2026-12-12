@@ -5,8 +5,8 @@
         <!-- navbar brand/logo -->
         <a
           class="navbar-brand inline-block"
-          href="{{ site.BaseURL | relLangURL }}">
-          {{ partial "logo" }}
+          href="{{ "/" | relLangURL }}">
+          {{ partial "strip-handlers" (partial "logo") }}
         </a>
       </div>
       <div class="lg:col-6 mb-8 text-center lg:mb-0">
@@ -21,7 +21,7 @@
                 {{ end }}
                 href="{{ if findRE `^#` .URL }}
                   {{ if not $.IsHome }}
-                    {{ site.BaseURL | relLangURL }}
+                    {{ "/" | relLangURL }}
                   {{ end }}{{ .URL }}
                 {{ else }}
                   {{ .URL | relLangURL }}
@@ -37,14 +37,14 @@
         class="social-icons"
         role="navigation"
         aria-label="Social Media">
-          {{ range site.Data.social.main }}
+          {{ range hugo.Data.social.main }}
             <li>
               <a
                 target="_blank"
                 aria-label="{{ .name }}"
                 rel="nofollow noopener"
                 href="{{ .link | safeURL }}">
-                <i class="{{ .icon }}"></i>
+                {{ partial "icon" (dict "Name" .icon) }}
               </a>
             </li>
           {{ end }}

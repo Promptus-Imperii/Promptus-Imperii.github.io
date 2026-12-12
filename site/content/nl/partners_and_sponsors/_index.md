@@ -14,4 +14,11 @@ mainSponsor:
   link: "https://pixelfarmingrobotics.com/"
 
 partnerText: "Als partner is het mogelijk om diensten met ons uit te wisselen. Bijvoorbeeld door het beschikbaar stellen van een locatie voor evenementen in ruil voor promotie onder onze leden."
+# Partners and sponsors only show on this page, they get no page of their own.
+cascade:
+  - build:
+      render: never
+      list: local
+    target:
+      path: "/partners_and_sponsors/**"
 ---

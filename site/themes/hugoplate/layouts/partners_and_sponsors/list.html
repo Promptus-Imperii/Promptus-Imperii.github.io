@@ -13,7 +13,7 @@
 
       <h2 class="mb-4 flex justify-center">
         <span>
-          <i class="fa-regular fa-medal text-pink-700"></i>
+          {{ partial "icon" (dict "Name" "fa-regular fa-medal" "Class" "text-pink-700") }}
           <span class=" text-m bg-gradient-to-r from-pink-700 to-yellow-600 bg-clip-text text-transparent">Lustrum hoofdsponsor</span>
         </span>
       </h2>
@@ -21,13 +21,13 @@
         <div class="flex row gap-10 bg-white dark:bg-darkmode-body rounded-[calc(1.2rem-1px)] p-8">
           <div class="flex flex-col lg:col justify-center">
             <a href="{{ .link }}" target="_blank" rel="noopener noreferrer">
-              {{ partial "image" (dict "Src" .image "Alt" .name "Class" "rounded-lg" )}}
+              {{ partial "strip-handlers" (partial "image" (dict "Src" .image "Alt" .name "Class" "rounded-lg" )) }}
             </a>
           </div>
           <div class="flex flex-col lg:col">
             <h2 class="mb-2">{{ .name }}</h2>
             <span class="mb-4">
-              <i class="fa-regular fa-calendar"></i>
+              {{ partial "icon" (dict "Name" "fa-regular fa-calendar") }}
               {{ .period }}
             </span>
             <p class="mb-6">{{ .text }}</p>
@@ -76,19 +76,15 @@
         </div>
       {{ end }}
 
-      {{ partial "components/pagination.html" . }}
-
       <!-- partners -->
       <h2 id="partners" class="flex justify-center">{{ i18n "partners" }}</h2>
       <p class="mb-10 mt-4">{{ .Params.partnerText }}</p>
 
-      {{ $paginator := .Paginate .RegularPages }}
-      {{ range where $paginator.Pages "Params.type" "partner" }}
+      {{ range where .RegularPages "Params.type" "partner" }}
       <div class="flex md:col-6 lg:col-4 mb-14">
         {{ partial "components/sponsor-card" . }}
       </div>
       {{ end }}
-      {{ partial "components/pagination.html" . }}
     </div>
   </div>
 </section>

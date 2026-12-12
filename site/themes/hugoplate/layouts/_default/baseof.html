@@ -1,34 +1,35 @@
 <!doctype html>
 <html
   itemscope
-  lang="{{ site.LanguageCode | default `en-US` }}"
+  lang="{{ site.Language.Locale | default `en-US` }}"
   itemtype="http://schema.org/WebPage">
   <head>
     <!-- head (don't cache it) -->
     {{ partial "essentials/head.html" . }}
 
 
+    {{/* Applies the dark or light theme before anything is painted; otherwise the page shows
+      in the light theme first, and elements with a transition, such as the menu links, fade
+      over. An external script, because the Content-Security-Policy blocks inline ones; no
+      defer, so it runs right away. */}}
+    {{ if site.Params.theme_switcher }}
+      {{ $themeJS := resources.Get "js/theme-switcher.js" | minify | fingerprint }}
+      <script src="{{ $themeJS.RelPermalink }}" integrity="{{ $themeJS.Data.Integrity }}" data-default="{{ site.Params.theme_default }}"></script>
+    {{ end }}
+
     <!-- style (always cache it) -->
-    {{ partialCached "essentials/style.html" . }}
+    {{ partialCached "essentials/style.html" . .IsHome }}
   </head>
 
   <body id="body">
-    <!-- cache partial only in production -->
-    {{ if hugo.IsProduction }}
-      {{ partialCached "preloader.html" . }}
-      {{/*  {{ partialCached "gtm-noscript.html" . }}  */}}
-    {{ else }}
-      {{ partial "preloader.html" . }}
-
-
-      <!-- tailwind size indicator -->
+    {{/* Only in development: shows the active Tailwind breakpoint in a corner of the page. */}}
+    {{ if not hugo.IsProduction }}
       {{ partial "components/tw-size-indicator.html" . }}
     {{ end }}
 
 
     <!-- header (don't cache it) -->
     {{ partial "essentials/header.html" . }}
-    {{ partial "search-modal.html" (dict "Context" . ) }}
 
 
     <main>

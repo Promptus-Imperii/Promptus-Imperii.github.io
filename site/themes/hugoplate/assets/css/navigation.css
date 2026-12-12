@@ -22,30 +22,6 @@
   @apply text-text-dark hover:text-primary dark:text-darkmode-text-dark dark:hover:text-darkmode-primary block p-3 cursor-pointer font-semibold transition lg:px-2 lg:py-3;
 }
 
-.nav-dropdown {
-  @apply mr-0;
-}
-
-.nav-dropdown > svg {
-  @apply pointer-events-none;
-}
-
-.nav-dropdown.active .nav-dropdown-list {
-  @apply block;
-}
-
-.nav-dropdown-list {
-  @apply bg-body dark:bg-darkmode-body z-10 min-w-[180px] rounded p-4 shadow-sm hidden lg:invisible lg:absolute lg:block lg:opacity-0;
-}
-
-.nav-dropdown-item {
-  @apply [&:not(:last-child)]:mb-2;
-}
-
-.nav-dropdown-link {
-  @apply text-text-dark hover:text-primary dark:text-darkmode-text dark:hover:text-darkmode-primary block py-1 font-semibold transition;
-}
-
 /* theme-switcher */
 .theme-switcher {
   @apply inline-flex;

@@ -5,10 +5,10 @@
     {{/*  Optional front matter `white_background: true` puts the logo on a white backing, for logos that are unreadable on the dark theme */}}
     {{ if .Params.white_background }}
       <div class="mb-6 rounded bg-white p-4">
-        {{ partial "image" (dict "Src" $imagePath "Alt" .Title "Class" "w-full rounded") }}
+        {{ partial "strip-handlers" (partial "image" (dict "Src" $imagePath "Alt" .Title "Class" "w-full rounded")) }}
       </div>
     {{ else }}
-      {{ partial "image" (dict "Src" $imagePath "Alt" .Title "Class" "mb-6 w-full rounded") }}
+      {{ partial "strip-handlers" (partial "image" (dict "Src" $imagePath "Alt" .Title "Class" "mb-6 w-full rounded")) }}
     {{ end }}
   {{ else }}
     {{ errorf "Cannot find the logo for partner or sponser %s. Please place the logo in images/sponsor-partner-images and give it the same name as your markdown file." .File.ContentBaseName }}
@@ -21,13 +21,13 @@
   <ul class="mb-4">
     {{if .Params.sponsor_type}}
     <li class="mr-4 inline-block">
-        <i class="fa-regular fa-medal mr-2"></i>{{ .Params.sponsor_type }}
+        {{ partial "icon" (dict "Name" "fa-regular fa-medal" "Class" "mr-2") }}{{ .Params.sponsor_type }}
     </li>
     {{end}}
 
     {{if .Params.sponsor_time}}
     <li class="mr-4 inline-block">
-      <i class="fa-regular fa-calendar mr-2"></i>
+      {{ partial "icon" (dict "Name" "fa-regular fa-calendar" "Class" "mr-2") }}
       {{ $time:= .Params.sponsor_time }}
       {{ range $i,$p:= $time }}
         <a
