@@ -43,7 +43,7 @@ If the server's IP changes, update the connector and the SPF record, or mail sto
 
 ### Go version
 
-The backend needs Go 1.27.4 or newer (see [go.mod](go.mod)). Go can download that version itself. Run this once:
+The backend needs Go 1.27.5 or newer (see [go.mod](go.mod)). Go can download that version itself. Run this once:
 
 ```sh
 go env -w GOTOOLCHAIN=auto
@@ -52,7 +52,7 @@ go env -w GOTOOLCHAIN=auto
 - Any Go from 1.21 on works as the starting point, so the Go from your package manager is fine.
 - In this project, `go` then downloads the version from `go.mod`, checks it against Go's checksum database and uses it. The download goes to the module cache, and your system Go stays as it is.
 - Other projects keep using your system Go, unless their `go.mod` asks for something newer.
-- Fedora and some other Linux distributions need this, because their Go packages set `GOTOOLCHAIN=local`, which turns the download off. Without it, `go` stops with `go.mod requires go >= 1.27.4 (running go 1.26.x; GOTOOLCHAIN=local)`.
+- Fedora and some other Linux distributions need this, because their Go packages set `GOTOOLCHAIN=local`, which turns the download off. Without it, `go` stops with `go.mod requires go >= 1.27.5 (running go 1.26.x; GOTOOLCHAIN=local)`.
 - To undo it: `go env -u GOTOOLCHAIN`.
 
 ### Running locally
