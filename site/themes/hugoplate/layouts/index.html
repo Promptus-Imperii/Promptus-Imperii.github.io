@@ -1,7 +1,6 @@
 {{ define "main" }}
-  {{/* Swiper is only used for this banner, so only the home page loads it. */}}
-  {{ $swiperCSS := resources.Get "plugins/swiper/swiper-bundle.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $swiperCSS.RelPermalink }}" integrity="{{ $swiperCSS.Data.Integrity }}" />
+  {{/* Swiper is only used for this banner, so only the home page loads it. Its CSS is in
+    partials/essentials/style.html, because it must come before the main style. */}}
   {{ $swiperJS := slice (resources.Get "plugins/swiper/swiper-bundle.js") (resources.Get "js/banner-slider.js") | resources.Concat "js/banner.js" | minify | fingerprint }}
   <script defer src="{{ $swiperJS.RelPermalink }}" integrity="{{ $swiperJS.Data.Integrity }}"></script>
 

@@ -51,6 +51,17 @@
 {{ end }}
 
 
+{{/* Swiper is only used for the home page banner, so only the home page loads it. It must come
+  before the main style, so the Swiper rules in assets/css/custom.css override its defaults.
+  baseof.html caches this partial per value of .IsHome. */}}
+{{ if .IsHome }}
+  {{ $swiperCSS := resources.Get "plugins/swiper/swiper-bundle.css" | minify | fingerprint }}
+  <link
+    href="{{ $swiperCSS.RelPermalink }}"
+    integrity="{{ $swiperCSS.Data.Integrity }}"
+    rel="stylesheet" />
+{{ end }}
+
 <!-- link main style -->
 <link
   href="{{ $styles.RelPermalink }}"

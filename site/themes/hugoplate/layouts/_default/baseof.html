@@ -18,7 +18,7 @@
     {{ end }}
 
     <!-- style (always cache it) -->
-    {{ partialCached "essentials/style.html" . }}
+    {{ partialCached "essentials/style.html" . .IsHome }}
   </head>
 
   <body id="body">
