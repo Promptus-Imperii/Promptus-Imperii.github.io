@@ -58,9 +58,12 @@ home = ["HTML", "RSS", "WebAppManifest"]
 ############################# Imaging ############################
 [imaging]
 # See https://github.com/disintegration/imaging
-# Default JPEG or WebP quality setting. Default is 75.
-quality = 80
 resampleFilter = "Lanczos"
+# JPEG and WebP quality. Default is 75.
+  [imaging.jpeg]
+    quality = 80
+  [imaging.webp]
+    quality = 80
   [imaging.exif]
     disableDate = true
     disableLatLong = true
