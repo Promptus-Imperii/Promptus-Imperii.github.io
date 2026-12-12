@@ -3,7 +3,7 @@ module svpromptusimperii.nl/backend
 go 1.27.5
 
 require (
-	github.com/altcha-org/altcha-lib-go/v2 v2.4.1
+	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/wneessen/go-mail v0.8.2
 )
 
