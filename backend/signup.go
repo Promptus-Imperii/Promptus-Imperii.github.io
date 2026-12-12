@@ -95,7 +95,7 @@ var csvHeader = []string{
 var countryNames = map[string]string{"NL": "Nederland", "BE": "België"}
 
 // csv builds the secretary's CSV. The BOM makes Excel read UTF-8.
-// "Opleiding" stays empty for import compatibility.
+// Every member studies ICT, so "Opleiding" is always ICT.
 func (s Signup) csv() ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteString("\uFEFF")
@@ -103,7 +103,7 @@ func (s Signup) csv() ([]byte, error) {
 	_ = w.Write(csvHeader)
 	_ = w.Write([]string{
 		s.LegalFirstNames, s.Nickname, s.Infix, s.Surname, s.DateOfBirth, s.Address, s.PostalCode,
-		s.City, countryNames[s.Country], s.Email, "", "Lid", s.Phone, s.CohortYear,
+		s.City, countryNames[s.Country], s.Email, "ICT", "Lid", s.Phone, s.CohortYear,
 		s.emergencyName(), s.EmergencyPhone, s.IBAN, s.AccountHolder,
 	})
 	w.Flush() // the writer keeps the first error for w.Error

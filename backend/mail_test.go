@@ -30,7 +30,7 @@ func TestSignupCSV(t *testing.T) {
 	}
 	want := "\xEF\xBB\xBF" +
 		"Voornamen,Roepnaam,Tussenvoegsel,Achternaam,Geboortedatum,Adres,Postcode,Woonplaats,Land,E-mail,Opleiding,Type,Telefoonnummer,Cohortjaar,Noodnummer (Naam),Noodnummer (Telefoonnummer),IBAN,Naam rekeninghouder\n" +
-		"Zoë Johanna,Zoë,van,Müller,2000-10-12,Lovensdijkstraat 61,4818 AJ,Breda,Nederland,zoe@example.org,,Lid,+31612345678,2025/2026,Greetje de Vries,+31687654321,NL91ABNA0417164300,Z. J. van Müller\n"
+		"Zoë Johanna,Zoë,van,Müller,2000-10-12,Lovensdijkstraat 61,4818 AJ,Breda,Nederland,zoe@example.org,ICT,Lid,+31612345678,2025/2026,Greetje de Vries,+31687654321,NL91ABNA0417164300,Z. J. van Müller\n"
 	if string(data) != want {
 		t.Errorf("csv =\n%q\nwant\n%q", data, want)
 	}
