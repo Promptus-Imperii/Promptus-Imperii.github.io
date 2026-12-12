@@ -91,6 +91,24 @@ func TestParseSignupErrors(t *testing.T) {
 		{"account_holder", "+cmd", "Naam rekeninghouder mag niet beginnen met"},
 		{"nickname", " =1", "Roepnaam mag niet beginnen met"},
 		{"email", "=x@example.org", "E-mailadres mag niet beginnen met"},
+		{"email", "a@localhost", "E-mailadres is ongeldig"},
+		{"email", "a@b", "E-mailadres is ongeldig"},
+		{"email", "a@[127.0.0.1]", "E-mailadres is ongeldig"},
+		{"email", "a@[IPv6:::1]", "E-mailadres is ongeldig"},
+		{"email", "a@-x.nl", "E-mailadres is ongeldig"},
+		{"email", "a@x-.nl", "E-mailadres is ongeldig"},
+		{"email", "a@x..nl", "E-mailadres is ongeldig"},
+		{"email", "a@.x.nl", "E-mailadres is ongeldig"},
+		{"email", "a@x.nl.", "E-mailadres is ongeldig"},
+		{"email", "a@127.0.0.1", "E-mailadres is ongeldig"},
+		{"email", "a@10.0.0.5", "E-mailadres is ongeldig"},
+		{"surname", "Jan;=cmd|' /C calc'!A0", "Achternaam mag geen ; bevatten"},
+		{"address", "Straat 1;2", "Adres mag geen ; bevatten"},
+		{"email", "a;b@example.org", "E-mailadres mag geen ; bevatten"},
+		{"city", "Bre\u200bda", "Woonplaats bevat ongeldige tekens"},
+		{"surname", "\ufeffMüller", "Achternaam bevat ongeldige tekens"},
+		{"account_holder", "Jan \u202eredlum", "Naam rekeninghouder bevat ongeldige tekens"},
+		{"city", "Bre\u2066da", "Woonplaats bevat ongeldige tekens"},
 	}
 	for _, c := range cases {
 		f := validForm()
@@ -147,5 +165,29 @@ func TestParseSignupPhoneNumbers(t *testing.T) {
 		if len(errs) != 0 || s.Phone != want {
 			t.Errorf("%q: got %q, errors %v", input, s.Phone, errs)
 		}
+	}
+}
+
+func TestParseSignupValidEmails(t *testing.T) {
+	for _, email := range []string{"zoe@example.org", "jan.de-vries+pi@sub.example-school.nl", "jän@x.nl", "zoë@bücher.de", "a@xn--bcher-kva.de"} {
+		f := validForm()
+		f.Set("email", email)
+		if s, errs := parseSignup(f, testNow); len(errs) != 0 || s.Email != email {
+			t.Errorf("%q: got %q, errors %v", email, s.Email, errs)
+		}
+	}
+}
+
+func TestParseSignupInvisibleCharacters(t *testing.T) {
+	f := validForm()
+	f.Set("legal_first_names", "Jan\u00adnes")                // soft hyphen from copy-paste
+	f.Set("surname", "Moham\u200cmadi")                       // ZWNJ, as in Persian names
+	f.Set("account_holder", "Jan \U0001F469\u200d\U0001F4BB") // ZWJ emoji sequence
+	s, errs := parseSignup(f, testNow)
+	if len(errs) != 0 {
+		t.Fatalf("errors: %v", errs)
+	}
+	if s.LegalFirstNames != "Jannes" || s.Surname != "Moham\u200cmadi" {
+		t.Errorf("fields: %+v", s)
 	}
 }

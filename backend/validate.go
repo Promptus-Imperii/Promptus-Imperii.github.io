@@ -37,7 +37,7 @@ var (
 )
 
 // rule describes one form field. The validate loop handles trimming, required, length,
-// control characters and Excel formulas; check only covers what is specific to the field.
+// invisible characters, ; and Excel formulas; check only covers what is specific to the field.
 type rule struct {
 	name, label string
 	optional    bool
@@ -57,7 +57,7 @@ func validate(form url.Values, rules []rule) (map[string]string, []string) {
 	values := map[string]string{}
 	var errs []string
 	for _, field := range rules {
-		value := strings.TrimSpace(form.Get(field.name))
+		value := strings.TrimSpace(removeSoftHyphens(form.Get(field.name)))
 		if field.normalize != nil {
 			value = field.normalize(value)
 		}
@@ -68,8 +68,12 @@ func validate(form url.Values, rules []rule) (map[string]string, []string) {
 			msg = field.label + " is verplicht"
 		case utf8.RuneCountInString(value) > maxFieldLen:
 			msg = fmt.Sprintf("%s is te lang (maximaal %d tekens)", field.label, maxFieldLen)
-		case strings.ContainsFunc(value, unicode.IsControl):
+		case strings.ContainsFunc(value, invisible):
 			msg = field.label + " bevat ongeldige tekens"
+		case strings.ContainsRune(value, ';'):
+			// Dutch Excel splits CSV on ;, so the text after it would become a cell of its own,
+			// out of reach of the formula check below.
+			msg = field.label + " mag geen ; bevatten"
 		case !field.skipFormulaCheck && strings.ContainsRune(formulaStart, rune(value[0])):
 			// Excel would run the value as a formula when the secretary opens the CSV.
 			msg = field.label + " mag niet beginnen met =, +, - of @"
@@ -83,6 +87,21 @@ func validate(form url.Values, rules []rule) (map[string]string, []string) {
 		values[field.name] = value
 	}
 	return values, errs
+}
+
+// invisible reports control characters and format characters, such as a zero-width space
+// or U+202E, which reverses the text after it. ZWNJ and ZWJ are allowed, because Persian,
+// Indic scripts and emoji need them. Soft hyphens are removed before this check.
+func invisible(r rune) bool {
+	if r == '\u200C' || r == '\u200D' {
+		return false
+	}
+	return unicode.IsControl(r) || unicode.Is(unicode.Cf, r)
+}
+
+// removeSoftHyphens drops U+00AD, which text copied from a web page often contains.
+func removeSoftHyphens(s string) string {
+	return strings.ReplaceAll(s, "\u00AD", "")
 }
 
 func upperNoSpaces(s string) string {
@@ -143,10 +162,28 @@ func checkPostalCode(value string, earlier map[string]string) (kept, msg string)
 }
 
 func checkEmail(value string, _ map[string]string) (kept, msg string) {
-	if address, err := mail.ParseAddress(value); err != nil || address.Address != value {
+	address, err := mail.ParseAddress(value)
+	if err != nil || address.Address != value || !validMailDomain(value[strings.LastIndex(value, "@")+1:]) {
 		return "", "E-mailadres is ongeldig, probeer het zo: voorbeeld@svpromptusimperii.nl"
 	}
 	return value, ""
+}
+
+// validMailDomain wants a domain name with a dot, so no IP literals such as [127.0.0.1]
+// and no local names such as localhost. Unicode labels are fine. Every top-level domain
+// has a letter, which also rules out bare addresses such as 127.0.0.1.
+func validMailDomain(domain string) bool {
+	labels := strings.Split(domain, ".")
+	if len(labels) < 2 || !strings.ContainsFunc(labels[len(labels)-1], unicode.IsLetter) {
+		return false
+	}
+	for _, label := range labels {
+		if label == "" || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") ||
+			strings.ContainsAny(label, "[]:") {
+			return false
+		}
+	}
+	return true
 }
 
 func checkCohortYear(value string, _ map[string]string) (kept, msg string) {
