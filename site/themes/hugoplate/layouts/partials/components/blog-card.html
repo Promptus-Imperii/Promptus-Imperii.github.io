@@ -11,13 +11,6 @@
     </a>
   </h4>
   <ul class="mb-4">
-    {{if .Params.author}}
-    <li class="mr-4 inline-block">
-      <a href="{{ `authors/` | relLangURL }}{{ .Params.Author | urlize }}/">
-        {{ partial "icon" (dict "Name" "fa-regular fa-circle-user" "Class" "mr-2") }}{{ .Params.author }}
-      </a>
-    </li>
-    {{end}}
     <li class="mr-4 inline-block">
       {{ partial "icon" (dict "Name" "fa-regular fa-folder" "Class" "mr-2" "Label" "Categorieën") }}
       {{ $categories:= .Params.categories }}
