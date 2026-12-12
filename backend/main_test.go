@@ -32,9 +32,9 @@ func TestDevHandler(t *testing.T) {
 	}
 }
 
-func TestServerOutlastsTwoMails(t *testing.T) {
+func TestServerOutlastsMail(t *testing.T) {
 	srv := newServer(http.NotFoundHandler())
-	if worst := 2 * smtpTimeout; srv.WriteTimeout <= worst {
+	if worst := smtpTimeout; srv.WriteTimeout <= worst {
 		t.Errorf("WriteTimeout %v must exceed worst-case mail time %v", srv.WriteTimeout, worst)
 	}
 }

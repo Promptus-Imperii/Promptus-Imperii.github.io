@@ -10,12 +10,16 @@ All of them work with or without the `/api` prefix.
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/captcha-challenge` | | Altcha challenge (JSON) |
-| POST | `/api/signup` | signup form (form-encoded) | 204 with `HX-Redirect: /signup_success/`, or `#errors` with 422 (invalid input) or 500 (mail failed) |
+| POST | `/api/signup` | signup form (form-encoded) | 204 with `HX-Redirect: /signup_success/`, or `#errors` with 422 (invalid input), 429 (rate limited) or 500 (mail failed) |
 | POST | `/api/email` | `altcha` | `#email-block` with the contact address, or `#errors` with 422 |
 
 A solved captcha works for one request: one signup or one address reveal.
 
 Abuse protection comes from Altcha and the Cloudflare proxy. POST bodies are capped at 64 KB.
+
+A signup sends one mail, to the secretary, with the member's data as a CSV attachment. Nothing is mailed to the address the visitor typed, so the form can't be used to send mail to others.
+
+Valid signups also pass a global circuit breaker: 100 at once, then one per 5 seconds. That is far above real traffic and only protects the mail relay from a script. It is global because behind Cloudflare the backend can't tell visitors apart; a per-IP limit belongs in a Cloudflare rate-limiting rule. The limit lives in memory, so a restart resets it.
 
 ## Configuration
 

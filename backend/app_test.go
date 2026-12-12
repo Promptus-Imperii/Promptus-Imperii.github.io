@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
+	"fmt"
 	"net/http/httptest"
 	"net/url"
 	"strings"
@@ -20,7 +20,7 @@ type fakeMailer struct {
 
 func (f *fakeMailer) Send(_ context.Context, m Mail) error {
 	if f.fail[m.To] {
-		return errors.New("smtp down")
+		return fmt.Errorf("smtp down, affected recipient(s): %s", m.To) // like go-mail
 	}
 	f.sent = append(f.sent, m)
 	return nil
@@ -32,6 +32,7 @@ func testApp() (*app, *fakeMailer) {
 		cfg:      Config{ContactEmail: "info@example.org", AltchaKey: testKey},
 		mailer:   m,
 		captchas: newUsedCaptchas(),
+		limiter:  newLimiter(signupLimit),
 		now:      func() time.Time { return testNow },
 	}, m
 }
@@ -73,15 +74,13 @@ func TestSignupSuccess(t *testing.T) {
 	if redirect != "/signup_success/" {
 		t.Errorf("redirect = %q", redirect)
 	}
-	if len(m.sent) != 2 {
+	// Only the secretary gets a mail, never an address the visitor typed.
+	if len(m.sent) != 1 {
 		t.Fatalf("sent %d mails", len(m.sent))
 	}
-	secretary, member := m.sent[0], m.sent[1]
+	secretary := m.sent[0]
 	if secretary.To != "info@example.org" || secretary.Subject != "[Server] Nieuwe aanmelding lid: Zoë van Müller" || secretary.Attachment == nil {
 		t.Errorf("secretary mail = %+v", secretary)
-	}
-	if member.To != "zoe@example.org" || !strings.Contains(member.Body, "info@example.org") {
-		t.Errorf("member mail = %+v", member)
 	}
 }
 
@@ -105,7 +104,7 @@ func TestSignupRetryWithSameCaptcha(t *testing.T) {
 	post(t, a, "/api/signup", f, 422)
 	f.Set("iban", "NL91ABNA0417164300")
 	_, redirect := post(t, a, "/signup", f, 204)
-	if redirect == "" || len(m.sent) != 2 {
+	if redirect == "" || len(m.sent) != 1 {
 		t.Errorf("retry failed: redirect %q, sent %d", redirect, len(m.sent))
 	}
 }
@@ -128,16 +127,7 @@ func TestSignupSecretaryMailFailure(t *testing.T) {
 		t.Errorf("body = %s", body)
 	}
 	if redirect != "" || len(m.sent) != 0 {
-		t.Error("must not succeed or send the confirmation")
-	}
-}
-
-func TestSignupConfirmationFailureStillSucceeds(t *testing.T) {
-	a, m := testApp()
-	m.fail["zoe@example.org"] = true
-	_, redirect := post(t, a, "/api/signup", withCaptcha(t, validForm()), 204)
-	if redirect == "" || len(m.sent) != 1 {
-		t.Errorf("redirect %q, sent %d", redirect, len(m.sent))
+		t.Error("must not succeed")
 	}
 }
 
@@ -191,7 +181,7 @@ func TestSignupSubjectCutsOffLongNames(t *testing.T) {
 	f.Set("infix", long)
 	f.Set("surname", long)
 	post(t, a, "/api/signup", withCaptcha(t, f), 204)
-	if len(m.sent) != 2 {
+	if len(m.sent) != 1 {
 		t.Fatalf("sent %d mails", len(m.sent))
 	}
 	want := "[Server] Nieuwe aanmelding lid: " + strings.Repeat("ë", 60) + "…"
@@ -212,8 +202,8 @@ func TestSignupCaptchaOnlyOnce(t *testing.T) {
 	if body, _ := post(t, a, "/api/signup", f, 422); !strings.Contains(body, "captcha") {
 		t.Errorf("body = %s", body)
 	}
-	if len(m.sent) != 2 {
-		t.Errorf("sent %d mails, want 2", len(m.sent))
+	if len(m.sent) != 1 {
+		t.Errorf("sent %d mails, want 1", len(m.sent))
 	}
 }
 
@@ -241,6 +231,47 @@ func TestOversizedFormIsNotACaptchaError(t *testing.T) {
 	body, _ := post(t, a, "/api/signup", url.Values{"x": {strings.Repeat("a", 70<<10)}}, 413)
 	if strings.Contains(body, "captcha") || !strings.Contains(body, "kon niet worden verwerkt") {
 		t.Errorf("body = %s", body)
+	}
+}
+
+func TestSignupRateLimitKeepsCaptchaAndIgnoresTypos(t *testing.T) {
+	a, m := testApp()
+	a.limiter = newLimiter(rateLimit{time.Minute, 1})
+	invalid := withCaptcha(t, validForm())
+	invalid.Set("iban", "NL00")
+	post(t, a, "/api/signup", invalid, 422)
+	post(t, a, "/api/signup", withCaptcha(t, validForm()), 204)
+
+	f := withCaptcha(t, validForm())
+	if body, _ := post(t, a, "/api/signup", f, 429); !strings.Contains(body, "te veel aanmeldingen") {
+		t.Errorf("body = %s", body)
+	}
+	a.now = func() time.Time { return testNow.Add(time.Minute) }
+	post(t, a, "/api/signup", f, 204) // the limited request didn't use up the captcha
+	if len(m.sent) != 2 {
+		t.Errorf("sent %d mails, want 2", len(m.sent))
+	}
+}
+
+func TestLimiterRefills(t *testing.T) {
+	l := newLimiter(rateLimit{time.Minute, 2})
+	// A burst of 2, then one token back per minute.
+	for i, want := range []bool{true, true, false} {
+		if l.allow(testNow) != want {
+			t.Fatalf("request %d: want allowed %v", i, want)
+		}
+	}
+	for i, want := range []bool{true, false} {
+		if l.allow(testNow.Add(time.Minute)) != want {
+			t.Errorf("request %d a minute later: want allowed %v", i, want)
+		}
+	}
+	// The bucket never holds more than the burst.
+	later := testNow.Add(time.Hour)
+	for i, want := range []bool{true, true, false} {
+		if l.allow(later) != want {
+			t.Errorf("request %d an hour later: want allowed %v", i, want)
+		}
 	}
 }
 

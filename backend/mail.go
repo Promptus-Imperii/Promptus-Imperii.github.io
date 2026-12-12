@@ -22,7 +22,9 @@ type Mail struct {
 	Attachment *Attachment
 }
 
-// smtpTimeout limits one complete send.
+// smtpTimeout limits one complete send. A signup waits for its mail before it answers, which
+// must fit well within htmx's 60-second request timeout, or the visitor sees an error for a
+// signup that went through and may submit it again.
 const smtpTimeout = 30 * time.Second
 
 type Mailer interface {

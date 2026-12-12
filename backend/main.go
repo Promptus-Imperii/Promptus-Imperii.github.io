@@ -16,6 +16,7 @@ type app struct {
 	cfg      Config
 	mailer   Mailer
 	captchas *usedCaptchas
+	limiter  *limiter
 	now      func() time.Time
 }
 
@@ -24,7 +25,10 @@ func newApp(cfg Config) *app {
 	if cfg.Dev {
 		m = logMailer{}
 	}
-	return &app{cfg: cfg, mailer: m, captchas: newUsedCaptchas(), now: time.Now}
+	return &app{
+		cfg: cfg, mailer: m, captchas: newUsedCaptchas(),
+		limiter: newLimiter(signupLimit), now: time.Now,
+	}
 }
 
 // routes accepts paths with or without /api, in case the proxy strips it.
@@ -75,14 +79,14 @@ func main() {
 	log.Fatal(newServer(handler).ListenAndServe())
 }
 
-// newServer's write timeout fits two slow mail sends.
+// newServer's write timeout fits a slow mail send.
 func newServer(handler http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              ":3000",
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      2*smtpTimeout + 20*time.Second,
+		WriteTimeout:      smtpTimeout + 20*time.Second,
 	}
 }
 

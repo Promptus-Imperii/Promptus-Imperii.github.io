@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"encoding/csv"
-	"fmt"
 	"log"
 	"net/http"
 	"net/url"
@@ -127,10 +126,7 @@ func joinName(parts ...string) string {
 	return strings.Join(slices.DeleteFunc(parts, func(p string) bool { return p == "" }), " ")
 }
 
-const confirmationBody = "Beste,\n\n" +
-	"Bedankt voor je aanmelding bij S.V Promptus Imperii. De secretaris zal jouw aanmelding zo snel mogelijk in behandeling nemen. " +
-	"Dit kan een paar dagen duren, aangezien het een handmatig proces is.\n" +
-	"Als je na een week nog steeds niets gehoord hebt, aarzel dan niet om contact op te nemen met %s."
+const msgTooMany = "Er komen nu te veel aanmeldingen binnen. Probeer het over een paar minuten opnieuw."
 
 func (a *app) handleSignup(w http.ResponseWriter, r *http.Request) {
 	captcha, ok := verifyAltcha(a.cfg.AltchaKey, r.PostForm.Get("altcha"))
@@ -144,10 +140,17 @@ func (a *app) handleSignup(w http.ResponseWriter, r *http.Request) {
 		writeErrors(w, http.StatusUnprocessableEntity, errs)
 		return
 	}
-	// One signup per solved captcha, so a captcha can't be replayed to mail many addresses.
+	// One signup per solved captcha, so a captcha can't be replayed to send many signups.
 	if !a.captchas.claim(captcha, a.now()) {
 		log.Println("signup rejected: captcha already used")
-		writeErrors(w, http.StatusUnprocessableEntity, []string{msgCaptcha})
+		writeCaptchaError(w)
+		return
+	}
+	// Checked after validation, so typos don't count. A limited request gives the captcha back.
+	if !a.limiter.allow(a.now()) {
+		log.Println("signup rejected: rate limited")
+		a.captchas.release(captcha)
+		writeErrors(w, http.StatusTooManyRequests, []string{msgTooMany})
 		return
 	}
 
@@ -170,16 +173,6 @@ func (a *app) handleSignup(w http.ResponseWriter, r *http.Request) {
 		a.captchas.release(captcha)
 		writeErrors(w, http.StatusInternalServerError, failedMsg)
 		return
-	}
-
-	// The signup is in, so a failed confirmation is only logged.
-	err = a.mailer.Send(r.Context(), Mail{
-		To:      member.Email,
-		Subject: "No-reply: Bevestiging aanmelding S.V Promptus Imperii.",
-		Body:    fmt.Sprintf(confirmationBody, a.cfg.ContactEmail),
-	})
-	if err != nil {
-		log.Printf("signup confirmation mail: %v", err)
 	}
 	log.Println("signup processed")
 	redirect(w, "/signup_success/")
