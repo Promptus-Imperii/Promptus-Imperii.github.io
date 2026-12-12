@@ -11,8 +11,9 @@
     </a>
     <span class="inlin-block mr-1">/</span>
   </li>
+  {{/* Skips sections without a page of their own, such as pages/ (build.render: never). */}}
   {{ range $i, $e:= $context.Ancestors.Reverse }}
-    {{ if and (not .IsHome) (ne .Title "Pages") }}
+    {{ if and (not .IsHome) .RelPermalink }}
       <li>
         <a
           class="text-primary dark:text-darkmode-primary"
