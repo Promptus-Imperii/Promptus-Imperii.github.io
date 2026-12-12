@@ -10,10 +10,6 @@ theme = "hugoplate"
 timeZone = "Europe/Amsterdam"
 # post excerpt
 summaryLength = 10 # see https://gohugo.io/content-management/excerpts/
-# google analytics
-# googleAnalytics = "G-MEASUREMENT_ID" # see https://gohugo.io/templates/internal/#configure-google-analytics
-# disqus short name
-# disqusShortname = "themefisher-template" # we use disqus to show comments in blog posts . To install disqus please follow this tutorial https://portfolio.peter-baumgartner.net/2017/09/10/how-to-install-disqus-on-hugo/
 # disable language
 disableLanguages = [
 ] # example: ["fr"] for disable french language. see https://gohugo.io/content-management/multilingual/
@@ -52,7 +48,6 @@ target = 'css'
 
 ############################# Outputs ############################
 [outputs]
-# Add "SearchIndex" back when search is enabled in params.toml.
 home = ["HTML", "RSS", "WebAppManifest"]
 
 ############################# Imaging ############################
@@ -83,14 +78,6 @@ maxAge = "720h"
 [markup.goldmark.renderer]
 unsafe = true
 
-[markup.highlight]
-style = 'monokai' # see https://xyproto.github.io/splash/docs/all.html
-
-[markup.tableOfContents]
-startLevel = 2
-endLevel = 5
-ordered = true
-
 
 ########################### Media types ###########################
 [mediaTypes]
@@ -104,17 +91,7 @@ suffixes = ["webmanifest"]
 mediaType = "application/manifest+json"
 rel = "manifest"
 
-[outputFormats.SearchIndex]
-mediaType = "application/json"
-baseName = "searchindex"
-isPlainText = true
-notAlternative = true
-
-
 ############################# Plugins ##############################
-[[google_map]]
-enable = false
-
 # CSS Plugins
 # Swiper is only used by the home page banner, so layouts/index.html loads it there.
 [[params.plugins.css]]
@@ -123,9 +100,6 @@ lazy = true
 
 # JS Plugins
 # https://github.com/gethugothemes/hugo-modules/
-# [[params.plugins.js]]
-# link = "js/search.js"
-# lazy = false
 [[params.plugins.js]]
 link = "plugins/glightbox/glightbox.js"
 lazy = true

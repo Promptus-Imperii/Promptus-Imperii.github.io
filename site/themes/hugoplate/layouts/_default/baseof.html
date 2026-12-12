@@ -30,9 +30,6 @@
 
     <!-- header (don't cache it) -->
     {{ partial "essentials/header.html" . }}
-    {{ if site.Params.search.enable }}
-      {{ partial "search-modal.html" (dict "Context" . ) }}
-    {{ end }}
 
 
     <main>

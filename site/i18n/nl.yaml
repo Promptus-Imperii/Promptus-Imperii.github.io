@@ -25,15 +25,6 @@
 - id: share
   translation: Delen
 
-- id: search_input_placeholder
-  translation: Zoek Post ...
-
-- id: no_results_for
-  translation: Geen resultaten voor
-
-- id: empty_search_results_placeholder
-  translation: Type een zoekopdracht
-
 - id: sponsors
   translation: Sponsoren
 
