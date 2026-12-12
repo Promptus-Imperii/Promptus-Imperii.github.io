@@ -115,7 +115,7 @@ func TestSignupInvalidCaptcha(t *testing.T) {
 	f := validForm()
 	f.Set("altcha", "bogus")
 	body, _ := post(t, a, "/api/signup", f, 422)
-	if !strings.Contains(body, "Een geldige captcha is vereist") || len(m.sent) != 0 {
+	if !strings.Contains(body, "Klik opnieuw op de captcha") || strings.Contains(body, "formuliervelden") || len(m.sent) != 0 {
 		t.Errorf("body = %s", body)
 	}
 }
@@ -151,6 +151,21 @@ func TestEmailReveal(t *testing.T) {
 	bad, _ := post(t, a, "/api/email", url.Values{"altcha": {"x"}}, 422)
 	if strings.Contains(bad, "mailto:") || !strings.Contains(bad, "captcha") {
 		t.Errorf("bad captcha body = %s", bad)
+	}
+}
+
+func TestEmailRevealClaimsCaptcha(t *testing.T) {
+	a, m := testApp()
+	captcha := withCaptcha(t, url.Values{}).Get("altcha")
+	post(t, a, "/api/email", url.Values{"altcha": {captcha}}, 200)
+	if body, _ := post(t, a, "/api/email", url.Values{"altcha": {captcha}}, 422); strings.Contains(body, "mailto:") {
+		t.Errorf("second reveal = %s", body)
+	}
+	f := validForm()
+	f.Set("altcha", captcha)
+	post(t, a, "/api/signup", f, 422)
+	if len(m.sent) != 0 {
+		t.Error("signup accepted a captcha already used for the email reveal")
 	}
 }
 
@@ -226,5 +241,31 @@ func TestOversizedFormIsNotACaptchaError(t *testing.T) {
 	body, _ := post(t, a, "/api/signup", url.Values{"x": {strings.Repeat("a", 70<<10)}}, 413)
 	if strings.Contains(body, "captcha") || !strings.Contains(body, "kon niet worden verwerkt") {
 		t.Errorf("body = %s", body)
+	}
+}
+
+// Only captcha errors make the frontend reset the widget; a typo keeps the solution usable.
+func TestCaptchaInvalidHeader(t *testing.T) {
+	a, _ := testApp()
+	invalidIBAN := validForm()
+	invalidIBAN.Set("iban", "NL00")
+	bogus := validForm()
+	bogus.Set("altcha", "bogus")
+	for _, c := range []struct {
+		path string
+		form url.Values
+		want string
+	}{
+		{"/api/signup", withCaptcha(t, invalidIBAN), ""},
+		{"/api/signup", bogus, "1"},
+		{"/api/email", url.Values{"altcha": {"bogus"}}, "1"},
+	} {
+		req := httptest.NewRequestWithContext(t.Context(), "POST", c.path, strings.NewReader(c.form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rec := httptest.NewRecorder()
+		a.routes().ServeHTTP(rec, req)
+		if got := rec.Header().Get("Captcha-Invalid"); got != c.want {
+			t.Errorf("%s %v: Captcha-Invalid %q, want %q", c.path, c.form.Get("iban"), got, c.want)
+		}
 	}
 }

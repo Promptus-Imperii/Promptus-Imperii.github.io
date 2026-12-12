@@ -135,7 +135,7 @@ const confirmationBody = "Beste,\n\n" +
 func (a *app) handleSignup(w http.ResponseWriter, r *http.Request) {
 	captcha, ok := verifyAltcha(a.cfg.AltchaKey, r.PostForm.Get("altcha"))
 	if !ok {
-		writeErrors(w, http.StatusUnprocessableEntity, []string{msgCaptcha})
+		writeCaptchaError(w)
 		return
 	}
 	member, errs := parseSignup(r.PostForm, a.now())

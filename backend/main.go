@@ -39,7 +39,7 @@ func (a *app) routes() http.Handler {
 }
 
 const (
-	msgCaptcha = "Een geldige captcha is vereist. Probeer de pagina te herladen (je formuliervelden blijven bestaan)"
+	msgCaptcha = "Een geldige captcha is vereist. Klik opnieuw op de captcha en probeer het nog eens."
 	msgBadForm = "Het formulier kon niet worden verwerkt. Probeer het opnieuw."
 )
 

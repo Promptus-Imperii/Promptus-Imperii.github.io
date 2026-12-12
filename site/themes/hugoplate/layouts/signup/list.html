@@ -6,9 +6,10 @@
   <div class="container">
     <div class="row">
       <div class="md:col-10 lg:col-6 mx-auto">
-        {{/* The backend answers with a new #errors, or redirects to the success page. */}}
+        {{/* The backend answers with a new #errors, or redirects to the success page.
+          hx-swap="none": anything else must not replace the form; <hx-partial>s are still placed. */}}
         <form class="flex flex-col gap-5" id="signup-form"
-          hx-post="/api/signup" hx-disable="find button">
+          hx-post="/api/signup" hx-swap="none" hx-disable="find button">
           <div>
             <label for="legal_first_names" class="form-label">
               {{ i18n "legal_first_names" }}

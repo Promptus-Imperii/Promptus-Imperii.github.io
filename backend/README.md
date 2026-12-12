@@ -13,6 +13,8 @@ All of them work with or without the `/api` prefix.
 | POST | `/api/signup` | signup form (form-encoded) | 204 with `HX-Redirect: /signup_success/`, or `#errors` with 422 (invalid input) or 500 (mail failed) |
 | POST | `/api/email` | `altcha` | `#email-block` with the contact address, or `#errors` with 422 |
 
+A solved captcha works for one request: one signup or one address reveal.
+
 Abuse protection comes from Altcha and the Cloudflare proxy. POST bodies are capped at 64 KB.
 
 ## Configuration

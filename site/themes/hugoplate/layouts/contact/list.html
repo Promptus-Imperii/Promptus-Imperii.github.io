@@ -10,13 +10,14 @@
             <div class="content">
               {{ .Content }}
             </div>
-            {{/* The backend's answer says where it goes: a new #email-block, or a new #errors. */}}
+            {{/* The backend's answer says where it goes: a new #email-block, or a new #errors.
+              hx-swap="none": anything else must not replace the widget; <hx-partial>s are still placed. */}}
             <div class="pt-2" id="email-block">
               <form class="flex flex-col gap-5">
                 <altcha-widget
                 challenge="/api/captcha-challenge"
                 language="nl"
-                hx-post="/api/email" hx-trigger="verified"
+                hx-post="/api/email" hx-trigger="verified" hx-swap="none"
                 ></altcha-widget>
               </form>
               <div id="errors" class="flex flex-col text-red-400"></div>

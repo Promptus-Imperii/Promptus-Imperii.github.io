@@ -27,3 +27,10 @@ func redirect(w http.ResponseWriter, url string) {
 	w.Header().Set("HX-Redirect", url)
 	w.WriteHeader(http.StatusNoContent)
 }
+
+// writeCaptchaError tells the visitor to solve the captcha again. The Captcha-Invalid header
+// makes forms.js reset the widget; other errors leave the solution usable for another try.
+func writeCaptchaError(w http.ResponseWriter) {
+	w.Header().Set("Captcha-Invalid", "1")
+	writeErrors(w, http.StatusUnprocessableEntity, []string{msgCaptcha})
+}
