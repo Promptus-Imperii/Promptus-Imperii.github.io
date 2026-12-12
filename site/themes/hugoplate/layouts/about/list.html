@@ -36,8 +36,7 @@
           </div>
         </div>
         <div class="row justify-center">
-          {{ $paginator := .Paginate .RegularPages }}
-          {{ range $paginator.Pages }}
+          {{ range .RegularPages }}
             <div class="md:col-10 lg:col-5 text-center">
               {{ $img_size_small := index $img_sizes_small .Params.orientation }}
               {{ partial "strip-handlers" (partial "image" (dict "Src" .Params.image "Alt" .Params.image_alt "Class" "mx-auto mb-6 rounded-lg border-solid border" "Size" $img_size_small)) }}
