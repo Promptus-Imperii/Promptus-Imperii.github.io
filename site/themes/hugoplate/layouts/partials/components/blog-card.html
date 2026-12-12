@@ -1,7 +1,7 @@
 <div class="bg-body dark:bg-darkmode-body rounded-lg border-solid border p-4">
   {{ if .Params.image }}
     {{ $image := path.Join .Params.image_folder .Params.image}}
-    {{ partial "image" (dict "Src" $image "Alt" .Title "Class" "mb-6 w-full rounded") }}
+    {{ partial "strip-handlers" (partial "image" (dict "Src" $image "Alt" .Title "Class" "mb-6 w-full rounded")) }}
   {{ else }}
     {{ errorf "An image was not defined for a blogpost:  %q" .Params.image}}
   {{ end }}

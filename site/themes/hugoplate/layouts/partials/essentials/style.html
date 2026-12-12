@@ -57,12 +57,11 @@
   integrity="{{ $styles.Data.Integrity }}"
   rel="stylesheet" />
 
-<!-- link lazy style -->
+<!-- link lazy style: media="print" doesn't block rendering; js/main.js switches it on.
+  Not with an inline onload, because the Content-Security-Policy blocks those. -->
 <link
-  defer
-  async
   rel="stylesheet"
   href="{{ $stylesLazy.RelPermalink }}"
   integrity="{{ $stylesLazy.Data.Integrity }}"
   media="print"
-  onload="this.media='all'; this.onload=null;" />
+  data-lazy-style />

@@ -1,0 +1,3 @@
+{{/* Replaces the pwa module's partial, which registered a service worker with an inline script.
+  That worker loaded Workbox from a Google CDN, which the Content-Security-Policy blocks, and it
+  only cached images, which the browser caches anyway. static/service-worker.js removes it. */}}

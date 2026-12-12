@@ -5,8 +5,8 @@
         <!-- navbar brand/logo -->
         <a
           class="navbar-brand inline-block"
-          href="{{ site.BaseURL | relLangURL }}">
-          {{ partial "logo" }}
+          href="{{ "/" | relLangURL }}">
+          {{ partial "strip-handlers" (partial "logo") }}
         </a>
       </div>
       <div class="lg:col-6 mb-8 text-center lg:mb-0">

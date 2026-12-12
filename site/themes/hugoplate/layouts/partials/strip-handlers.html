@@ -1,0 +1,4 @@
+{{/* Removes inline event handlers from HTML, such as the onerror attributes that the images
+  module's "image" and "logo" partials add. The Content-Security-Policy blocks inline handlers,
+  and these were only fallbacks for browsers without WebP. */}}
+{{ return (replaceRE `\s+on[a-z]+="[^"]*"` "" . | safeHTML) }}

@@ -7,7 +7,7 @@
           <h1 class="h2 mb-4">{{ $.Params.successtext }}</h1>
           {{ with $.Params.nextsteps }}<p class="mb-6">{{ . }}</p>{{ end }}
           <div class="col">
-            {{ partial "image" (dict "Src" .Params.image "Alt" .Title "Class" "mx-auto mb-6 rounded") }}
+            {{ partial "strip-handlers" (partial "image" (dict "Src" .Params.image "Alt" .Title "Class" "mx-auto mb-6 rounded")) }}
           </div>
         </div>
       </div>

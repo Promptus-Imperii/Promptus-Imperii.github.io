@@ -106,7 +106,7 @@
           {{ $imagePath := (printf "%s%s" "assets/" .Params.image_path)}}
           {{ if (fileExists $imagePath) }}
             {{ $image := resources.Get .Params.image_path }}
-            {{ partial "image" (dict "Src" $image "Alt" "Een foto van het huidige bestuur." "Class" "w-full rounded" "Command" "Fit") }}
+            {{ partial "strip-handlers" (partial "image" (dict "Src" $image "Alt" "Een foto van het huidige bestuur." "Class" "w-full rounded" "Command" "Fit")) }}
             <p class="pt-5 text-center">{{ .Params.image_caption }}</p>
           {{ else }}
               {{ errorf "The image specified for the about us section does not exist:  %q" .Params.image_path }}

@@ -33,38 +33,5 @@
     </label>
   </div>
 
-  <!-- theme switcher -->
-  <script>
-    var darkMode = {{if eq site.Params.theme_default "dark"}}true{{else}}false{{end}};
-
-    {{ if eq site.Params.theme_default "system" }}
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches){darkMode = true}
-    {{ end }}
-
-    if (localStorage.getItem("theme") === "dark"){darkMode = true}
-    else if (localStorage.getItem("theme") === "light"){darkMode = false}
-
-    if (darkMode){document.documentElement.classList.add("dark")}
-    else {document.documentElement.classList.remove("dark")}
-
-    // Show theme switcher after applying theme
-    document.addEventListener("DOMContentLoaded", () => {
-      var themeSwitch = document.querySelectorAll("[data-theme-switcher]");
-      var themeSwitcherContainer = document.querySelector('.theme-switcher');
-
-      [].forEach.call(themeSwitch, function (ts) {
-        ts.checked = darkMode;
-        ts.addEventListener("click", () => {
-          document.documentElement.classList.toggle("dark");
-          localStorage.setItem(
-            "theme",
-            document.documentElement.classList.contains("dark") ? "dark" : "light"
-          );
-        });
-      });
-
-      // Now make the switcher visible
-      themeSwitcherContainer.classList.remove('hidden');
-    });
-  </script>
+  {{/* js/theme-switcher.js, which applies the theme, is loaded in baseof.html's <head>. */}}
 {{ end }}
