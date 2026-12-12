@@ -76,19 +76,15 @@
         </div>
       {{ end }}
 
-      {{ partial "components/pagination.html" . }}
-
       <!-- partners -->
       <h2 id="partners" class="flex justify-center">{{ i18n "partners" }}</h2>
       <p class="mb-10 mt-4">{{ .Params.partnerText }}</p>
 
-      {{ $paginator := .Paginate .RegularPages }}
-      {{ range where $paginator.Pages "Params.type" "partner" }}
+      {{ range where .RegularPages "Params.type" "partner" }}
       <div class="flex md:col-6 lg:col-4 mb-14">
         {{ partial "components/sponsor-card" . }}
       </div>
       {{ end }}
-      {{ partial "components/pagination.html" . }}
     </div>
   </div>
 </section>
