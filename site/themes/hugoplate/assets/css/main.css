@@ -10,7 +10,6 @@
 @import "./fonts.css";
 @import "./icons.css";
 @import "./safe.css";
-@import "./utilities.css";
 
 @layer base {
   @import "./base.css";
