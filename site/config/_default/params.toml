@@ -37,7 +37,7 @@ copyright = "Made with ❤️ by Webcommissie"
 [navigation_button]
 enable = true
 label = "Aanmelden"
-link = "signup"
+link = "signup/"
 
 # search
 # search module: https://github.com/gethugothemes/hugo-modules/tree/master/search
