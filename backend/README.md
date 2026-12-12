@@ -19,6 +19,8 @@ Abuse protection comes from Altcha and the Cloudflare proxy. POST bodies are cap
 
 See [.env.example](.env.example). In production, Coolify sets the variables.
 
+The backend refuses to start with `DEV=1` and `SMTP_HOST` both set, so a production deploy can't log mails instead of sending them. Without `DEV=1`, `ALTCHA_HMAC_KEY` must be at least 32 bytes; generate it with `openssl rand -hex 32`.
+
 ### Mail
 
 Production sends through a [Microsoft 365 SMTP relay connector](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365), so the backend has no mail credentials:
