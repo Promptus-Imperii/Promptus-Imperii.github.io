@@ -31,14 +31,11 @@ func newApp(cfg Config) *app {
 	}
 }
 
-// routes accepts paths with or without /api, in case the proxy strips it.
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
-	for _, prefix := range []string{"", "/api"} {
-		mux.HandleFunc("GET "+prefix+"/captcha-challenge", a.handleChallenge)
-		mux.HandleFunc("POST "+prefix+"/signup", parseForm(a.handleSignup))
-		mux.HandleFunc("POST "+prefix+"/email", parseForm(a.handleEmailReveal))
-	}
+	mux.HandleFunc("GET /api/captcha-challenge", a.handleChallenge)
+	mux.HandleFunc("POST /api/signup", parseForm(a.handleSignup))
+	mux.HandleFunc("POST /api/email", parseForm(a.handleEmailReveal))
 	return mux
 }
 

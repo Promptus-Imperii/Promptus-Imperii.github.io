@@ -103,7 +103,7 @@ func TestSignupRetryWithSameCaptcha(t *testing.T) {
 	f.Set("iban", "NL00")
 	post(t, a, "/api/signup", f, 422)
 	f.Set("iban", "NL91ABNA0417164300")
-	_, redirect := post(t, a, "/signup", f, 204)
+	_, redirect := post(t, a, "/api/signup", f, 204)
 	if redirect == "" || len(m.sent) != 1 {
 		t.Errorf("retry failed: redirect %q, sent %d", redirect, len(m.sent))
 	}
@@ -159,17 +159,25 @@ func TestEmailRevealClaimsCaptcha(t *testing.T) {
 	}
 }
 
-func TestRoutesWithAndWithoutPrefix(t *testing.T) {
+func TestRoutesOnlyUnderAPI(t *testing.T) {
 	a, _ := testApp()
-	for _, p := range []string{"/api/email", "/email"} {
-		if body, _ := post(t, a, p, withCaptcha(t, url.Values{}), 200); !strings.Contains(body, "mailto:") {
-			t.Errorf("%s: %s", p, body)
-		}
+	if body, _ := post(t, a, "/api/email", withCaptcha(t, url.Values{}), 200); !strings.Contains(body, "mailto:") {
+		t.Errorf("/api/email: %s", body)
 	}
-	rec := httptest.NewRecorder()
-	a.routes().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), "GET", "/api/signup", nil))
-	if rec.Code != 405 {
-		t.Errorf("GET signup = %d", rec.Code)
+	for _, c := range []struct {
+		method, path string
+		want         int
+	}{
+		{"POST", "/email", 404},
+		{"POST", "/signup", 404},
+		{"GET", "/captcha-challenge", 404},
+		{"GET", "/api/signup", 405},
+	} {
+		rec := httptest.NewRecorder()
+		a.routes().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), c.method, c.path, nil))
+		if rec.Code != c.want {
+			t.Errorf("%s %s = %d, want %d", c.method, c.path, rec.Code, c.want)
+		}
 	}
 }
 

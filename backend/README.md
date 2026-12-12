@@ -5,7 +5,7 @@ It uses the official [Altcha library](https://github.com/altcha-org/altcha-lib-g
 
 ## Endpoints
 
-All of them work with or without the `/api` prefix.
+All routes live under `/api`; the same paths without it return 404.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
@@ -93,5 +93,6 @@ go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 ## Production
 
 Coolify runs the backend with the Dockerfile build pack, base directory `/backend` and domain `https://svpromptusimperii.nl/api`.
+Coolify must not strip the `/api` prefix (turn off "Strip Prefixes"), because the backend serves its routes under `/api`.
 The [Dockerfile](Dockerfile) builds a static binary on `golang:1.27-alpine` and runs it on `distroless/static`, which includes CA certificates and runs as a non-root user.
 We use a Dockerfile because Nixpacks only supports Go up to 1.23.
