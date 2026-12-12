@@ -8,7 +8,7 @@
     "npm": ">=11.10.0"
   },
   "scripts": {
-    "dev": "hugo server --baseURL http://localhost:3000/ --appendPort=false",
+    "dev": "echo 'Open http://localhost:3000, served by the backend, which also needs to run: cd backend && DEV=1 go run . (Hugo itself listens on :1313, where the forms do not work.)' && hugo server --baseURL http://localhost:3000/ --appendPort=false",
     "build": "hugo --gc --minify --templateMetrics --templateMetricsHints --forceSyncStatic",
     "test": "hugo server --disableFastRender --navigateToChanged --templateMetrics --templateMetricsHints --watch --forceSyncStatic -e production --minify",
     "dev:example": "cd exampleSite; hugo server",

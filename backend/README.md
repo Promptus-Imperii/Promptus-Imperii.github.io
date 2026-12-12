@@ -65,7 +65,13 @@ cd site && npm run dev
 cd backend && DEV=1 go run .
 ```
 
-Open http://localhost:3000. With `DEV=1`, mails are logged instead of sent, the contact address is `info@example.org`, and the captcha key is random. No other settings are needed. To try other values, set them as environment variables; [.env.example](.env.example) lists them all.
+Open http://localhost:3000, and keep both running:
+
+- The backend on :3000 answers `/api/` itself and passes every other request on to Hugo on :1313. The browser then gets the pages and the API from one address, as in production, where Coolify's proxy sends `/api` to the backend.
+- Hugo says it serves http://localhost:3000/, but it listens on :1313. `npm run dev` sets Hugo's base URL to :3000 and turns off adding its own port, so links and live reload go through the backend. Hugo prints that base URL as its address.
+- On :1313, pages work but the forms don't: the captcha says "Verificatie mislukt", because Hugo has no `/api/`.
+
+With `DEV=1`, mails are logged instead of sent, the contact address is `info@example.org`, and the captcha key is random. No other settings are needed. To try other values, set them as environment variables; [.env.example](.env.example) lists them all.
 
 ## Testing and checks
 
