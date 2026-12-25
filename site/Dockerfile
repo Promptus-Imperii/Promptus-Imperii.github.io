@@ -2,7 +2,7 @@
 
 # Hugo needs Go to download its modules. The hugomods images that include Go ("exts") stopped
 # at Hugo 0.154.5, with an npm too old for .npmrc, so Go comes from the official image.
-FROM golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS go
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go
 
 FROM hugomods/hugo:node-git-0.165.0@sha256:dc74bc8272a6f11e5d63146af1f7bc5b38fa666fe652e7678eebf9d9eee4ffad AS builder
 COPY --from=go /usr/local/go /usr/local/go
@@ -30,7 +30,7 @@ RUN --mount=type=cache,target=/src/resources/_gen \
     npm run build
 
 # The official alpine-slim image is about 6 MB; hugomods/hugo:nginx was about 60 MB.
-FROM nginx:1.31-alpine-slim@sha256:4c734d33ee731135dc9f2349914a34551c920f4451fca8bb05bf5880eb9079e8
+FROM nginx:1.31-alpine-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=builder /src/public /site
